@@ -1,0 +1,20 @@
+{
+  "appId": "com.godelivery.driver",
+  "appName": "Go Delivery",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#FFFFFF",
+      "showSpinner": false
+    }
+  },
+  "android": {
+    "backgroundColor": "#FFFFFF"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "id": "/?mode=dev",
+  "name": "Go Delivery · Desarrollador",
+  "short_name": "Go Dev",
+  "description": "Consola de Desarrollador Go Delivery: mapa en vivo de flota, alertas temporales, tarifas y Firebase DB",
+  "dir": "ltr",
+  "lang": "es",
+  "start_url": "/?mode=dev",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFD600",
+  "theme_color": "#FFD600",
+  "categories": [
+    "developer",
+    "business",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/pwa-dev-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-dev-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/pwa-dev-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-dev-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-dev.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon-dev.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

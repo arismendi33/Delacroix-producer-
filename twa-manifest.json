@@ -1,0 +1,34 @@
+{
+  "packageId": "com.godelivery.driver",
+  "host": "ais-pre-u2njwb4bctplvqtgabjnrd-504377447891.us-east1.run.app",
+  "name": "Go Delivery · Entregador",
+  "launcherName": "Go Delivery",
+  "display": "standalone",
+  "themeColor": "#FFFFFF",
+  "themeColorDark": "#06070A",
+  "navigationColor": "#FFFFFF",
+  "navigationColorDark": "#06070A",
+  "navigationDividerColor": "#FFFFFF",
+  "navigationDividerColorDark": "#06070A",
+  "backgroundColor": "#FFFFFF",
+  "enableNotifications": true,
+  "startUrl": "/?mode=driver",
+  "iconUrl": "https://ais-pre-u2njwb4bctplvqtgabjnrd-504377447891.us-east1.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-u2njwb4bctplvqtgabjnrd-504377447891.us-east1.run.app/pwa-maskable-512x512.png",
+  "monochromeIconUrl": "https://ais-pre-u2njwb4bctplvqtgabjnrd-504377447891.us-east1.run.app/icon-driver.svg",
+  "splashScreenFadeOutDuration": 300,
+  "appVersionCode": 17,
+  "appVersionName": "2.17.6",
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-u2njwb4bctplvqtgabjnrd-504377447891.us-east1.run.app/manifest.json",
+  "fallbackType": "customtabs",
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
+  "orientation": "default",
+  "isChromeOSOnly": false,
+  "minSdkVersion": 23
+}

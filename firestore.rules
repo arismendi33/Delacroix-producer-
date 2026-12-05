@@ -1,0 +1,301 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'juanjosearismendi33@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    // 3. Entity Validation Blueprints (No existing() or diff() inside helpers)
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name', 'email', 'phone', 'authProvider', 'role', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'email', 'phone', 'authProvider', 'role', 'status', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160 && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.phone is string && data.phone.size() >= 7 && data.phone.size() <= 32
+        && data.authProvider is string && data.authProvider in ['google', 'email_sms']
+        && data.role is string && data.role in ['driver', 'client', 'admin']
+        && data.status is string && data.status in ['active', 'blocked']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRevokedAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'phone', 'reason', 'revokedBy', 'revokedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'phone', 'reason', 'revokedBy', 'revokedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 32
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 240
+        && data.revokedBy is string && data.revokedBy.size() >= 1 && data.revokedBy.size() <= 160
+        && data.revokedAt is timestamp;
+    }
+
+    function isValidBroadcast(data) {
+      return data.keys().hasAll([
+          'id', 'type', 'title', 'message', 'badgeText', 'zone',
+          'bonusUsd', 'durationMinutes', 'active', 'speakOnArrival',
+          'createdBy', 'expiresAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'type', 'title', 'message', 'badgeText', 'zone',
+          'bonusUsd', 'durationMinutes', 'active', 'speakOnArrival',
+          'createdBy', 'expiresAtMs', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 128 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.type is string && data.type in ['weather_rain', 'promo_bonus', 'urgency_notice', 'zone_alert']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 320
+        && data.badgeText is string && data.badgeText.size() >= 1 && data.badgeText.size() <= 32
+        && data.zone is string && data.zone.size() >= 1 && data.zone.size() <= 80
+        && data.bonusUsd is number && data.bonusUsd >= 0 && data.bonusUsd <= 50
+        && data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 720
+        && data.active is bool
+        && data.speakOnArrival is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 160
+        && data.expiresAtMs is number && data.expiresAtMs > 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRuntimeConfig(data) {
+      return data.keys().hasAll([
+          'id', 'weatherMultiplier', 'minBaseFareUsd', 'dispatchMode',
+          'statusNote', 'updatedBy', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'weatherMultiplier', 'minBaseFareUsd', 'dispatchMode',
+          'statusNote', 'updatedBy', 'updatedAt'
+        ])
+        && data.id is string && data.id.size() >= 1 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.weatherMultiplier is number && data.weatherMultiplier >= 1.0 && data.weatherMultiplier <= 3.0
+        && data.minBaseFareUsd is number && data.minBaseFareUsd >= 1.0 && data.minBaseFareUsd <= 20.0
+        && data.dispatchMode is string && data.dispatchMode in ['normal', 'short_routes_only', 'weather_caution']
+        && data.statusNote is string && data.statusNote.size() <= 160
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDriverPresence(data) {
+      return data.keys().hasAll([
+          'uid', 'name', 'phone', 'vehicleType', 'vehicleModel', 'vehiclePlate',
+          'cityArea', 'status', 'isOnline', 'lat', 'lng', 'batteryLevel',
+          'hasActiveOrder', 'activeOrderId', 'activeOrderPickup', 'activeOrderDropoff',
+          'activeOrderPhase', 'activeOrderPayoutUsd', 'clientSessionId', 'updatedAtMs', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'name', 'phone', 'vehicleType', 'vehicleModel', 'vehiclePlate',
+          'cityArea', 'status', 'isOnline', 'lat', 'lng', 'batteryLevel',
+          'hasActiveOrder', 'activeOrderId', 'activeOrderPickup', 'activeOrderDropoff',
+          'activeOrderPhase', 'activeOrderPayoutUsd', 'clientSessionId', 'updatedAtMs', 'updatedAt'
+        ])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.phone is string && data.phone.size() <= 32
+        && data.vehicleType is string && data.vehicleType in ['moto', 'bici', 'caminando', 'auto', 'furgon']
+        && data.vehicleModel is string && data.vehicleModel.size() <= 80
+        && data.vehiclePlate is string && data.vehiclePlate.size() <= 24
+        && data.cityArea is string && data.cityArea.size() <= 80
+        && data.status is string && data.status in ['online_available', 'in_delivery', 'offline_paused']
+        && data.isOnline is bool
+        && data.lat is number && data.lat >= -90.0 && data.lat <= 90.0
+        && data.lng is number && data.lng >= -180.0 && data.lng <= 180.0
+        && data.batteryLevel is number && data.batteryLevel >= 0 && data.batteryLevel <= 100
+        && data.hasActiveOrder is bool
+        && data.activeOrderId is string && data.activeOrderId.size() <= 64
+        && data.activeOrderPickup is string && data.activeOrderPickup.size() <= 120
+        && data.activeOrderDropoff is string && data.activeOrderDropoff.size() <= 120
+        && data.activeOrderPhase is number && data.activeOrderPhase >= 0 && data.activeOrderPhase <= 4
+        && data.activeOrderPayoutUsd is number && data.activeOrderPayoutUsd >= 0 && data.activeOrderPayoutUsd <= 1000
+        && data.clientSessionId is string && data.clientSessionId.size() >= 1 && data.clientSessionId.size() <= 64
+        && data.updatedAtMs is number && data.updatedAtMs > 0
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Connectivity Check Document (Startup getDocFromServer)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // 5. Admins Allowlist
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isSignedIn() && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // 6. Registered Users (PII Isolated to Owner & Admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().role in ['driver', 'client']
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !exists(/databases/$(database)/documents/revoked_accounts/$(userId));
+
+      allow update: if isValidId(userId)
+        && isSignedIn()
+        && isValidUser(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'role', 'name', 'phone', 'updatedAt'])
+          ) ||
+          (
+            isVerifiedUser()
+            && isOwner(userId)
+            && existing().status == 'active'
+            && incoming().role == existing().role
+            && incoming().status == existing().status
+            && incoming().email == existing().email
+            && incoming().authProvider == existing().authProvider
+            && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // 7. Revoked Accounts (Blocks deleted/banned users from re-entering)
+    match /revoked_accounts/{revokedId} {
+      allow get: if isValidId(revokedId) && isSignedIn() && (isOwner(revokedId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(revokedId)
+        && isAdmin()
+        && isValidRevokedAccount(incoming())
+        && incoming().revokedAt == request.time;
+      allow update: if isValidId(revokedId)
+        && isAdmin()
+        && isValidRevokedAccount(incoming())
+        && incoming().revokedAt == request.time;
+      allow delete: if isValidId(revokedId) && isAdmin();
+    }
+
+    // 8. Temporary Live Broadcasts (Weather, Flash Promos, Momentary Alerts)
+    match /live_broadcasts/{broadcastId} {
+      allow get: if isValidId(broadcastId) && isSignedIn() && (existing().active == true || isAdmin());
+      allow list: if isSignedIn() && (resource.data.active == true || isAdmin());
+
+      allow create: if isValidId(broadcastId)
+        && isAdmin()
+        && isValidBroadcast(incoming())
+        && incoming().id == broadcastId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(broadcastId)
+        && isAdmin()
+        && isValidBroadcast(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'active', 'title', 'message', 'badgeText', 'bonusUsd',
+          'durationMinutes', 'expiresAtMs', 'speakOnArrival', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(broadcastId) && isAdmin();
+    }
+
+    // 9. Live Runtime Configuration (Surge multiplier, base fare, dispatch policy)
+    match /app_runtime_config/{configId} {
+      allow get: if isValidId(configId) && isSignedIn();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(configId)
+        && isAdmin()
+        && isValidRuntimeConfig(incoming())
+        && incoming().id == configId
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(configId)
+        && isAdmin()
+        && isValidRuntimeConfig(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'weatherMultiplier', 'minBaseFareUsd', 'dispatchMode',
+          'statusNote', 'updatedBy', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // 10. Live Fleet Telemetry (Connected Drivers & Active Delivery Status)
+    match /driver_presence/{driverId} {
+      allow get: if isValidId(driverId) && isSignedIn() && (isOwner(driverId) || isAdmin());
+      allow list: if isSignedIn() && (isAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isValidId(driverId)
+        && isSignedIn()
+        && isOwner(driverId)
+        && isValidDriverPresence(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(driverId)
+        && isSignedIn()
+        && isValidDriverPresence(incoming())
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(driverId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'phone', 'vehicleType', 'vehicleModel', 'vehiclePlate',
+              'cityArea', 'status', 'isOnline', 'lat', 'lng', 'batteryLevel',
+              'hasActiveOrder', 'activeOrderId', 'activeOrderPickup', 'activeOrderDropoff',
+              'activeOrderPhase', 'activeOrderPayoutUsd', 'clientSessionId', 'updatedAtMs', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(driverId) && isSignedIn() && (isOwner(driverId) || isAdmin());
+    }
+  }
+}
