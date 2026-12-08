@@ -3,8 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="DELACROIX PRODUCER - Estudio creativo y producción audiovisual">
+    <meta name="description" content="DELACROIX PRODUCER - Estudio creativo y producción musical">
     <title>DELACROIX PRODUCER</title>
+    <link rel="icon" type="image/jpeg" href="assets/icon-logo.jpeg">
+    <link rel="apple-touch-icon" href="assets/icon-logo.jpeg">
+    <link rel="manifest" href="manifest.json">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -20,8 +23,8 @@
     <!-- Navigation -->
     <nav class="nav" id="nav">
         <div class="nav-container">
-            <a href="#" class="nav-logo">
-                <span class="logo-mark">Δ</span>
+            <a href="#" class="nav-logo" aria-label="DELACROIX PRODUCER - Inicio">
+                <img src="assets/icon-logo.jpeg" alt="" class="logo-icon" width="40" height="40" loading="eager">
                 <span class="logo-text">DELACROIX PRODUCER</span>
             </a>
             <div class="nav-links" id="navLinks">
@@ -38,14 +41,35 @@
         </div>
     </nav>
 
-    <!-- Hero Section -->
-    <section id="inicio" class="hero">
-        <div class="hero-content">
+    <!-- Hero Section - Netflix/canela.tv style immersive full-screen -->
+    <section id="inicio" class="hero" aria-labelledby="hero-title">
+        <!-- Video Background - TRUE full viewport -->
+        <div class="hero-media" aria-hidden="true">
+            <video
+                class="hero-media__video"
+                autoplay
+                muted
+                loop
+                playsinline
+                poster="assets/hero-poster.jpg"
+                preload="auto"
+            >
+                <source src="assets/hero-video.webm" type="video/webm">
+                <source src="assets/hero-video.mp4" type="video/mp4">
+            </video>
+            <!-- Cinematic gradient overlay - darker top, visible bottom like Netflix -->
+            <div class="hero-media__overlay"></div>
+            <!-- Subtle vignette for depth -->
+            <div class="hero-media__vignette"></div>
+        </div>
+
+        <!-- Hero Content - Centered, streaming-style typography -->
+        <div class="hero-content" role="region" aria-label="Contenido principal">
             <div class="hero-badge">
-                <span class="badge-dot"></span>
-                <span>Estudio Creativo & Producción Audiovisual</span>
+                <span class="badge-dot" aria-hidden="true"></span>
+                <span>Estudio Creativo y Producción Musical</span>
             </div>
-            <h1 class="hero-title">
+            <h1 id="hero-title" class="hero-title">
                 <span class="title-line">CREANDO</span>
                 <span class="title-line title-accent">EXPERIENCIAS</span>
                 <span class="title-line">MUSICALES</span>
@@ -63,14 +87,9 @@
                 </a>
             </div>
         </div>
-        <div class="hero-visual">
-            <div class="visual-container">
-                <div class="orb orb-1"></div>
-                <div class="orb orb-2"></div>
-                <div class="orb orb-3"></div>
-            </div>
-        </div>
-        <div class="scroll-indicator">
+
+        <!-- Scroll indicator - subtle, Netflix-style -->
+        <div class="scroll-indicator" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
                 <path d="M12 5v14M19 12l-7 7-7-7"/>
             </svg>
@@ -245,7 +264,7 @@
                             muted
                             loop
                             playsinline
-                            poster="assets/video-poster.jpg"
+                            poster="assets/hero-poster.jpg"
                             title="Proyecto visual destacado">
                             <source src="assets/hero-video.mp4" type="video/mp4">
                             <source src="assets/hero-video.webm" type="video/webm">
@@ -446,7 +465,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <a href="#" class="footer-logo">
+                    <a href="#" class="footer-logo" aria-label="DELACROIX PRODUCER - Inicio">
                         <span class="logo-mark">Δ</span>
                         <span class="logo-text">DELACROIX PRODUCER</span>
                     </a>

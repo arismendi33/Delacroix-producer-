@@ -1011,18 +1011,22 @@ function playMusicTrack(card, track) {
     // Stop any currently playing card
     if (currentMusicCard && currentMusicCard !== card) {
         currentMusicCard.classList.remove('playing');
-        const otherBtn = currentMusicCard.querySelector('.music-play-btn');
-        otherBtn.querySelector('.icon-play').style.display = 'block';
-        otherBtn.querySelector('.icon-pause').style.display = 'none';
+        const otherBtn = currentMusicCard.querySelector('.play-indicator');
+        if (otherBtn) {
+            otherBtn.querySelector('.icon-play').style.display = 'block';
+            otherBtn.querySelector('.icon-pause').style.display = 'none';
+        }
     }
 
-    // Toggle play/pause on same card
+    // Toggle play/pause on same card - SECOND CLICK PAUSES (doesn't restart)
     if (currentMusicCard === card && !heroAudio.paused && heroAudio.src.includes(track.audio.split('/').pop())) {
         heroAudio.pause();
         card.classList.remove('playing');
-        const btn = card.querySelector('.music-play-btn');
-        btn.querySelector('.icon-play').style.display = 'block';
-        btn.querySelector('.icon-pause').style.display = 'none';
+        const btn = card.querySelector('.play-indicator');
+        if (btn) {
+            btn.querySelector('.icon-play').style.display = 'block';
+            btn.querySelector('.icon-pause').style.display = 'none';
+        }
         currentMusicCard = null;
         return;
     }
@@ -1048,9 +1052,11 @@ function playMusicTrack(card, track) {
             heroAudio.play().then(() => {
                 console.log('🎵 Hero player playing:', track.title);
                 card.classList.add('playing');
-                const btn = card.querySelector('.music-play-btn');
-                btn.querySelector('.icon-play').style.display = 'none';
-                btn.querySelector('.icon-pause').style.display = 'block';
+                const btn = card.querySelector('.play-indicator');
+                if (btn) {
+                    btn.querySelector('.icon-play').style.display = 'none';
+                    btn.querySelector('.icon-pause').style.display = 'block';
+                }
                 currentMusicCard = card;
             }).catch(err => {
                 console.warn('Hero player autoplay blocked:', err);
@@ -1070,9 +1076,11 @@ if (window.audioPlayer && window.audioPlayer.audio) {
     heroAudio.addEventListener('ended', () => {
         if (currentMusicCard) {
             currentMusicCard.classList.remove('playing');
-            const btn = currentMusicCard.querySelector('.music-play-btn');
-            btn.querySelector('.icon-play').style.display = 'block';
-            btn.querySelector('.icon-pause').style.display = 'none';
+            const btn = currentMusicCard.querySelector('.play-indicator');
+            if (btn) {
+                btn.querySelector('.icon-play').style.display = 'block';
+                btn.querySelector('.icon-pause').style.display = 'none';
+            }
             currentMusicCard = null;
         }
     });
@@ -1080,18 +1088,22 @@ if (window.audioPlayer && window.audioPlayer.audio) {
     heroAudio.addEventListener('pause', () => {
         if (currentMusicCard) {
             currentMusicCard.classList.remove('playing');
-            const btn = currentMusicCard.querySelector('.music-play-btn');
-            btn.querySelector('.icon-play').style.display = 'block';
-            btn.querySelector('.icon-pause').style.display = 'none';
+            const btn = currentMusicCard.querySelector('.play-indicator');
+            if (btn) {
+                btn.querySelector('.icon-play').style.display = 'block';
+                btn.querySelector('.icon-pause').style.display = 'none';
+            }
         }
     });
 
     heroAudio.addEventListener('play', () => {
         if (currentMusicCard) {
             currentMusicCard.classList.add('playing');
-            const btn = currentMusicCard.querySelector('.music-play-btn');
-            btn.querySelector('.icon-play').style.display = 'none';
-            btn.querySelector('.icon-pause').style.display = 'block';
+            const btn = currentMusicCard.querySelector('.play-indicator');
+            if (btn) {
+                btn.querySelector('.icon-play').style.display = 'none';
+                btn.querySelector('.icon-pause').style.display = 'block';
+            }
         }
     });
 }
