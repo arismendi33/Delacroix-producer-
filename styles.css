@@ -93,12 +93,7 @@
 html {
     scroll-behavior: auto;
     font-size: 16px;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-html::-webkit-scrollbar {
-    display: none;
+    overflow-x: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -270,11 +265,17 @@ input, textarea, select {
 .logo-mark {
     width: 36px;
     height: 36px;
+    display: block;
+    border-radius: var(--radius-md);
+    object-fit: cover;
+}
+
+/* Fallback for text-based logo (if image fails) */
+.logo-mark.text-fallback {
     display: flex;
     align-items: center;
     justify-content: center;
     background: var(--gradient-primary);
-    border-radius: var(--radius-md);
     font-size: 1.25rem;
     font-weight: 800;
     color: var(--bg);
@@ -432,11 +433,7 @@ input, textarea, select {
    ======================================== */
 
 .hero {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
+    position: relative;
     min-height: 100vh;
     min-height: 100dvh; /* Dynamic viewport for mobile address bar */
     display: flex;
@@ -444,14 +441,13 @@ input, textarea, select {
     justify-content: center;
     align-items: center;
     text-align: center;
-    position: relative;
     z-index: var(--z-content);
     overflow: hidden;
 }
 
-/* Media Layer - TRUE full viewport, behind content */
+/* Media Layer - fills hero section only */
 .hero-media {
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: var(--z-bg);
     overflow: hidden;
@@ -502,6 +498,54 @@ input, textarea, select {
     );
     z-index: 2;
     pointer-events: none;
+}
+
+/* Mobile optimization for video background */
+@media (max-width: 768px) {
+    .hero-media__overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(10, 10, 11, 0.9) 0%,
+            rgba(10, 10, 11, 0.7) 50%,
+            rgba(10, 10, 11, 0.8) 100%
+        );
+    }
+
+    .hero-visual {
+        display: none; /* Hide orbs on mobile for performance */
+    }
+}
+
+/* Reduced motion - pause video */
+@media (prefers-reduced-motion: reduce) {
+    .hero-media__video {
+        animation: none;
+        display: none;
+    }
+    .hero-media {
+        background-image: url('assets/hero-poster.jpg');
+        background-size: cover;
+        background-position: center center;
+        background-repeat: no-repeat;
+    }
+    .hero-media__overlay {
+        background: linear-gradient(
+            180deg,
+            rgba(10, 10, 11, 0.95) 0%,
+            rgba(10, 10, 11, 0.85) 50%,
+            rgba(10, 10, 11, 0.95) 100%
+        );
+    }
+}
+
+/* Video loading state */
+.hero-media__video:not([ready]) {
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+.hero-media__video[ready] {
+    opacity: 1;
 }
 
 /* Hero Content - Centered, streaming-style */
@@ -883,6 +927,29 @@ input, textarea, select {
     border-radius: var(--radius-xl);
     padding: var(--space-md);
     backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+}
+
+.audio-player-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity var(--transition-slow), filter var(--transition-slow);
+    z-index: 0;
+    filter: brightness(0.4) saturate(1.2);
+}
+
+.audio-player-bg.has-image {
+    opacity: 1;
+}
+
+.audio-player > * {
+    position: relative;
+    z-index: 1;
 }
 
 /* Hero Waveform - Thin version */
@@ -1350,6 +1417,26 @@ input, textarea, select {
 .about {
     padding: var(--space-3xl) 0;
     position: relative;
+    overflow: hidden;
+}
+
+/* Watermark logo-letra-p behind text */
+.about::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60%;
+    max-width: 500px;
+    aspect-ratio: 1;
+    background-image: url('../assets/logo-letra-p.jpeg');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    opacity: 0.03;
+    pointer-events: none;
+    z-index: 0;
 }
 
 .about-grid {
@@ -1357,6 +1444,8 @@ input, textarea, select {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-2xl);
     align-items: start;
+    position: relative;
+    z-index: 1;
 }
 
 .about-text p {
@@ -2187,10 +2276,6 @@ input, textarea, select {
     padding: var(--space-3xl) 0;
     position: relative;
     background: var(--bg-elevated);
-    /* DEBUG: force visibility */
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
 }
 
 .music-grid {
@@ -2199,28 +2284,8 @@ input, textarea, select {
     gap: var(--space-lg);
     max-width: 1000px;
     margin: 0 auto;
-    /* DEBUG: force visibility */
-    display: grid !important;
-    visibility: visible !important;
-    opacity: 1 !important;
 }
 
-.music-card {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    cursor: pointer;
-    transition: var(--transition-slow);
-    background: var(--gradient-card);
-    border: 1px solid var(--border);
-    /* DEBUG: force visibility */
-    display: block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-/* Music Card - Base */
 .music-card {
     position: relative;
     aspect-ratio: 1;
@@ -2661,41 +2726,55 @@ input, textarea, select {
     margin-bottom: var(--space-md);
 }
 
-.play-indicator {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    background: var(--gradient-primary);
-    border-radius: 50%;
-    color: var(--bg);
-    box-shadow: var(--shadow-lg);
-    transition: var(--transition-base);
-    margin: 0 auto var(--space-sm);
+
+/* Play hint - replaces yellow play button */
+.music-play-hint {
+    display: inline-block;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--fg-subtle);
+    margin-top: var(--space-xs);
+    opacity: 0;
+    transition: var(--transition-fast);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.music-card:hover .music-play-hint {
+    opacity: 1;
+    color: var(--accent);
+}
+
+/* Playing state indicator on card */
+.music-card.playing .music-cover {
+    opacity: 0.7;
+}
+
+.music-card.playing .music-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at center, var(--accent) 0%, transparent 70%);
+    opacity: 0.2;
     pointer-events: none;
+    animation: pulse-ring 2s ease-in-out infinite;
 }
 
-.play-indicator svg {
-    width: 24px;
-    height: 24px;
-    margin-left: 3px;
+.music-card.playing .music-play-hint {
+    opacity: 1;
+    color: var(--accent);
+    animation: pulse-text 1.5s ease-in-out infinite;
 }
 
-.play-indicator .icon-pause {
-    display: none;
+@keyframes pulse-ring {
+    0%, 100% { opacity: 0.15; transform: scale(1); }
+    50% { opacity: 0.3; transform: scale(1.02); }
 }
 
-.music-card.playing .play-indicator .icon-play {
-    display: none;
+@keyframes pulse-text {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
 }
-
-.music-card.playing .play-indicator .icon-pause {
-    display: block;
-}
-
-.music-card.playing .play-indicator {
-    animation: pulse-glow 1.5s ease-in-out infinite;
 }
 
 .music-duration {
@@ -3408,6 +3487,24 @@ input, textarea, select {
     color: var(--fg-muted);
     margin: var(--space-md) 0;
     max-width: 300px;
+}
+
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+    margin-bottom: var(--space-sm);
+}
+
+.footer-logo .logo-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    object-fit: cover;
 }
 
 .footer-badges {
@@ -4142,9 +4239,14 @@ iframe {
    ======================================== */
 
 .reveal {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal:not(.active) {
     opacity: 0;
     transform: translateY(40px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
 }
 
 .reveal.active {
@@ -4222,3 +4324,19 @@ iframe {
 
 
 
+
+/* Video ready state - fade in */
+.hero-video-bg {
+    opacity: 0;
+    transition: opacity 1s ease;
+}
+
+.hero-video-bg.video-ready {
+    opacity: 1;
+}
+
+/* Fallback when video fails */
+.hero-video-bg:not(.video-ready) + .hero-content .hero-visual {
+    opacity: 1;
+    pointer-events: auto;
+}

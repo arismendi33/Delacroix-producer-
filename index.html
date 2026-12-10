@@ -7,7 +7,7 @@
     <title>DELACROIX PRODUCER</title>
     <link rel="icon" type="image/jpeg" href="assets/icon-logo.jpeg">
     <link rel="apple-touch-icon" href="assets/icon-logo.jpeg">
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="assets/site.webmanifest">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -51,7 +51,6 @@
                 muted
                 loop
                 playsinline
-                poster="assets/hero-poster.jpg"
                 preload="auto"
             >
                 <source src="assets/hero-video.webm" type="video/webm">
@@ -65,10 +64,6 @@
 
         <!-- Hero Content - Centered, streaming-style typography -->
         <div class="hero-content" role="region" aria-label="Contenido principal">
-            <div class="hero-badge">
-                <span class="badge-dot" aria-hidden="true"></span>
-                <span>Estudio Creativo y Producción Musical</span>
-            </div>
             <h1 id="hero-title" class="hero-title">
                 <span class="title-line">CREANDO</span>
                 <span class="title-line title-accent">EXPERIENCIAS</span>
@@ -113,6 +108,7 @@
     <section class="hero-audio-section" aria-label="Reproductor de audio principal">
         <div class="container">
             <div class="audio-player" id="audioPlayer">
+                <div class="audio-player-bg" id="audioPlayerBg" aria-hidden="true"></div>
                 <div class="hero-waveform" id="heroWaveform">
                     <canvas class="waveform-canvas" id="heroWaveformCanvas"></canvas>
                     <div class="waveform-progress" id="heroWaveformProgress"></div>
@@ -264,7 +260,6 @@
                             muted
                             loop
                             playsinline
-                            poster="assets/hero-poster.jpg"
                             title="Proyecto visual destacado">
                             <source src="assets/hero-video.mp4" type="video/mp4">
                             <source src="assets/hero-video.webm" type="video/webm">
@@ -465,8 +460,8 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-brand">
-                    <a href="#" class="footer-logo" aria-label="DELACROIX PRODUCER - Inicio">
-                        <span class="logo-mark">Δ</span>
+                    <a href="#" class="footer-logo">
+                        <img src="assets/logo-letra-p.jpeg" alt="Delacroix Producer" class="logo-mark" width="40" height="40">
                         <span class="logo-text">DELACROIX PRODUCER</span>
                     </a>
                     <p>Transformamos ideas en narrativas visuales que inspiran, conectan y perduran.</p>

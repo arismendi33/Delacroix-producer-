@@ -152,6 +152,17 @@ function initNavigation() {
 // ========================================
 
 function initHero() {
+    // Ensure hero content is visible (fallback if CSS animation fails)
+    const heroContent = document.querySelector('.hero-content');
+    if (heroContent) {
+        heroContent.style.opacity = '1';
+        heroContent.style.transform = 'translateY(0)';
+        Array.from(heroContent.children).forEach(el => {
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        });
+    }
+
     // Parallax on scroll for hero visual (orbs only)
     window.addEventListener('scroll', () => {
         const scrolled = window.scrollY;
@@ -343,8 +354,8 @@ function initBackgroundCanvas() {
     let mouseY = -1000;
 
     function resize() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+        canvas.width = document.documentElement.clientWidth;
+        canvas.height = document.documentElement.clientHeight;
     }
 
     function createParticles() {
@@ -663,10 +674,7 @@ function initMusicReleases() {
             <div class="music-overlay">
                 <h3 class="music-title">${track.title}</h3>
                 <span class="music-duration">${track.duration}</span>
-                <div class="play-indicator" aria-hidden="true">
-                    <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                    <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
-                </div>
+                <span class="music-play-hint" aria-hidden="true">Click para reproducir</span>
             </div>
             <!-- Price & Buy Button -->
             <div class="music-footer">
@@ -1018,15 +1026,10 @@ function playMusicTrack(card, track) {
         }
     }
 
-    // Toggle play/pause on same card - SECOND CLICK PAUSES (doesn't restart)
+    // Toggle play/pause on same card
     if (currentMusicCard === card && !heroAudio.paused && heroAudio.src.includes(track.audio.split('/').pop())) {
         heroAudio.pause();
         card.classList.remove('playing');
-        const btn = card.querySelector('.play-indicator');
-        if (btn) {
-            btn.querySelector('.icon-play').style.display = 'block';
-            btn.querySelector('.icon-pause').style.display = 'none';
-        }
         currentMusicCard = null;
         return;
     }
@@ -1052,12 +1055,14 @@ function playMusicTrack(card, track) {
             heroAudio.play().then(() => {
                 console.log('🎵 Hero player playing:', track.title);
                 card.classList.add('playing');
-                const btn = card.querySelector('.play-indicator');
-                if (btn) {
-                    btn.querySelector('.icon-play').style.display = 'none';
-                    btn.querySelector('.icon-pause').style.display = 'block';
-                }
                 currentMusicCard = card;
+
+                // Update audio player background with track cover
+                const audioPlayerBg = document.getElementById('audioPlayerBg');
+                if (audioPlayerBg && track.cover) {
+                    audioPlayerBg.style.backgroundImage = `url("${track.cover}")`;
+                    audioPlayerBg.classList.add('has-image');
+                }
             }).catch(err => {
                 console.warn('Hero player autoplay blocked:', err);
                 showToast('Click en Play del hero para activar audio', 'info');
@@ -1076,11 +1081,6 @@ if (window.audioPlayer && window.audioPlayer.audio) {
     heroAudio.addEventListener('ended', () => {
         if (currentMusicCard) {
             currentMusicCard.classList.remove('playing');
-            const btn = currentMusicCard.querySelector('.play-indicator');
-            if (btn) {
-                btn.querySelector('.icon-play').style.display = 'block';
-                btn.querySelector('.icon-pause').style.display = 'none';
-            }
             currentMusicCard = null;
         }
     });
@@ -1088,22 +1088,12 @@ if (window.audioPlayer && window.audioPlayer.audio) {
     heroAudio.addEventListener('pause', () => {
         if (currentMusicCard) {
             currentMusicCard.classList.remove('playing');
-            const btn = currentMusicCard.querySelector('.play-indicator');
-            if (btn) {
-                btn.querySelector('.icon-play').style.display = 'block';
-                btn.querySelector('.icon-pause').style.display = 'none';
-            }
         }
     });
 
     heroAudio.addEventListener('play', () => {
         if (currentMusicCard) {
             currentMusicCard.classList.add('playing');
-            const btn = currentMusicCard.querySelector('.play-indicator');
-            if (btn) {
-                btn.querySelector('.icon-play').style.display = 'none';
-                btn.querySelector('.icon-pause').style.display = 'block';
-            }
         }
     });
 }
@@ -1293,6 +1283,13 @@ function initAudioPlayer() {
         audioFormat.textContent = `${file.type.split('/')[1].toUpperCase()} · ${formatBytes(file.size)}`;
         audioInfo.classList.add('has-file');
 
+        // Clear background for user uploaded files (no cover art)
+        const audioPlayerBg = document.getElementById('audioPlayerBg');
+        if (audioPlayerBg) {
+            audioPlayerBg.classList.remove('has-image');
+            audioPlayerBg.style.backgroundImage = '';
+        }
+
         // Reset progress
         if (progressBar) progressBar.value = 0;
         audioTime.textContent = '0:00 / 0:00';
@@ -1342,10 +1339,28 @@ function initAudioPlayer() {
     // Event listeners
     playBtn.addEventListener('click', togglePlay);
 
+    // Helper to update audio player background from current track
+    function updateAudioPlayerBg() {
+        const audioPlayerBg = document.getElementById('audioPlayerBg');
+        if (!audioPlayerBg) return;
+
+        // Find track in musicData matching current audio src
+        const currentSrc = audio.src;
+        const track = musicData.find(t => currentSrc.includes(t.audio.split('/').pop()));
+        if (track && track.cover) {
+            audioPlayerBg.style.backgroundImage = `url("${track.cover}")`;
+            audioPlayerBg.classList.add('has-image');
+        } else {
+            audioPlayerBg.classList.remove('has-image');
+            audioPlayerBg.style.backgroundImage = '';
+        }
+    }
+
     audio.addEventListener('play', () => {
         isPlaying = true;
         updatePlayButton();
         animateVisualizer();
+        updateAudioPlayerBg();
     });
 
     audio.addEventListener('pause', () => {
@@ -1360,6 +1375,7 @@ function initAudioPlayer() {
         stopVisualizer();
         audio.currentTime = 0;
         updateProgress();
+        // Keep background on ended so user sees what just played
     });
 
     audio.addEventListener('timeupdate', updateProgress);
@@ -1550,7 +1566,14 @@ function initPlaylist(audio) {
         // Wait for audio to be ready before playing (fixes "interrupted by new load request")
         const playWhenReady = () => {
             audio.removeEventListener('canplaythrough', playWhenReady);
-            audio.play().catch(err => {
+            audio.play().then(() => {
+                // Update audio player background with track cover
+                const audioPlayerBg = document.getElementById('audioPlayerBg');
+                if (audioPlayerBg && track.cover) {
+                    audioPlayerBg.style.backgroundImage = `url("${track.cover}")`;
+                    audioPlayerBg.classList.add('has-image');
+                }
+            }).catch(err => {
                 console.warn('Autoplay blocked:', err);
                 showToast('Click en Play para activar audio', 'info');
             });
@@ -1699,3 +1722,79 @@ function drawWaveformProgress(canvas, data, progress) {
 
 console.log('%c🎬 DELACROIX PRODUCER', 'font-size: 20px; font-weight: 700; color: #e8b440;');
 console.log('%cSitio web cargado correctamente', 'color: #a1a1aa;');
+/* ========================================
+   Hero Video Background Handler (Netflix/canela.tv style)
+   ======================================== */
+
+(function() {
+    const video = document.querySelector('.hero-media__video');
+    const mediaLayer = document.querySelector('.hero-media');
+
+    if (!video || !mediaLayer) return;
+
+    // Fade in when video can play
+    video.addEventListener('canplay', () => {
+        video.setAttribute('ready', '');
+    });
+
+    // Handle visibility change - pause when tab not visible
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            video.pause();
+        } else {
+            video.play().catch(() => {}); // Ignore autoplay policy errors
+        }
+    });
+
+    // Intersection Observer - pause when not in viewport
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                video.play().catch(() => {});
+            } else {
+                video.pause();
+            }
+        });
+    }, { threshold: 0.1 });
+
+    observer.observe(mediaLayer);
+
+    // Handle video error gracefully
+    video.addEventListener('error', (e) => {
+        console.warn('Hero video failed to load:', e);
+        mediaLayer.style.display = 'none';
+        // Show fallback - orbs will be visible
+        const heroVisual = document.querySelector('.hero-visual');
+        if (heroVisual) {
+            heroVisual.style.opacity = '1';
+            heroVisual.style.pointerEvents = 'auto';
+        }
+    });
+
+    // Ensure video plays on user interaction (autoplay policy)
+    const playVideo = () => {
+        video.play().catch(() => {});
+        document.removeEventListener('click', playVideo);
+        document.removeEventListener('keydown', playVideo);
+    };
+    document.addEventListener('click', playVideo, { once: true });
+    document.addEventListener('keydown', playVideo, { once: true });
+})();
+
+/* ========================================
+   Logo Image Fallback
+   ======================================== */
+
+(function() {
+    const logoImg = document.querySelector('.nav-logo .logo-mark');
+    if (!logoImg) return;
+
+    logoImg.addEventListener('error', () => {
+        // Replace with text fallback (Δ symbol)
+        const fallback = document.createElement('span');
+        fallback.className = 'logo-mark text-fallback';
+        fallback.textContent = 'Δ';
+        fallback.setAttribute('aria-label', 'Delacroix Producer');
+        logoImg.replaceWith(fallback);
+    });
+})();
